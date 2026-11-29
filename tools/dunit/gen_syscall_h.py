@@ -74,6 +74,9 @@ DUNIT_MAP = {
     # The kernel zeroes that word + futex-wakes it on thread exit, which musl
     # relies on (Linux CLONE_CHILD_CLEARTID) to release __thread_list_lock.
     "set_tid_address": 75,  # -> Dunit SetTidAddress
+    # Kernel ChaCha20 CSPRNG (GetRandom=101): accepts flags 0 or GRND_NONBLOCK(1)
+    # and fills up to 4096 bytes per call; getentropy() loops over getrandom().
+    "getrandom": 101,       # -> Dunit GetRandom
 }
 
 SENTINEL_BASE = 0x44440000  # 'DD..' — clearly not a Dunit syscall; kernel -> ENOSYS

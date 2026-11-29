@@ -105,11 +105,15 @@ upstream tree and return documented errors. This is not a complete POSIX OS.
   timestamp plus that timebase; a missing timestamp returns an error.
 - Static private mmap includes eager file snapshots with explicit EOF bounds;
   shared/COW/demand mappings are not claimed. W+X remains forbidden.
+- `getrandom()` and `getentropy()` route through `SYS_getrandom` -> Dunit
+  `GetRandom=101` (kernel ChaCha20 CSPRNG). `flags=0` and `GRND_NONBLOCK` (`1`)
+  are accepted up to 4096 bytes per call; `GRND_RANDOM`/`GRND_INSECURE` return
+  `EINVAL` and `getentropy()` rejects lengths > 256 with `EIO`.
 
 The Dunit OS repository supplies the QEMU marker contracts and pinned upstream
 libc-test subset. Its acceptance record is the source of execution evidence;
 code presence and building libc are not runtime proof. Signal/interruption,
-secure entropy, dynamic linking, fd-backed directory iteration, POSIX ownership
+dynamic linking, fd-backed directory iteration, POSIX ownership
 and network objects are outside this declared static subset. F_OK is a real
 Stat-based existence check; R/W/X permission queries explicitly fail until the
 native permission model can answer them.

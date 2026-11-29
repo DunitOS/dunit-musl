@@ -326,7 +326,7 @@
 #define __NR_sched_getattr           1145307428
 #define __NR_renameat2               1145307429
 #define __NR_seccomp                 1145307430
-#define __NR_getrandom               1145307431
+#define __NR_getrandom               101
 #define __NR_memfd_create            1145307432
 #define __NR_kexec_file_load         1145307433
 #define __NR_bpf                     1145307434
