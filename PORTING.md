@@ -121,6 +121,10 @@ upstream tree and return documented errors. This is not a complete POSIX OS.
   `SigPending=108`, and `SigSuspend=109`. `__restore_rt` uses `SigReturn=104`,
   `clock_nanosleep` reports `EINTR` + remaining time, and `waitpid` translates
   signal exits (`WIFSIGNALED`/`WTERMSIG`).
+- `epoll_create`, `epoll_create1`, `epoll_ctl`, `epoll_wait`, and `epoll_pwait`
+  route through persistent O(ready) kernel WaitSets (`WaitSetCreate=112`,
+  `WaitSetCtl=113`, `WaitSetPoll=114`) supporting `EPOLL_CLOEXEC`, `EPOLLET`,
+  `EPOLLONESHOT`, and atomic signal-mask swaps.
 
 The Dunit OS repository supplies the QEMU marker contracts and pinned upstream
 libc-test subset. Its acceptance record is the source of execution evidence;

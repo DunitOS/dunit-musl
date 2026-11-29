@@ -43,9 +43,10 @@ UPSTREAM.md
  src/misc/ioctl.c                      | 158 +------
  src/process/posix_spawn.c             | 272 +++---------
  src/process/posix_spawnp.c            |  30 +-
- src/process/waitpid.c                 |  39 +-
+ src/process/waitpid.c                 |  41 +-
  src/select/poll.c                     |  40 +-
  src/select/select.c                   |  85 ++--
+ src/signal/x86_64/restore.s           |   2 +-
  src/stat/fstatat.c                    | 186 +++-----
  src/stat/mkdir.c                      |  11 +-
  src/stdio/__stdio_read.c              |  37 +-
@@ -65,7 +66,7 @@ UPSTREAM.md
  src/thread/x86_64/__unmapself.s       |  19 +-
  src/thread/x86_64/clone.s             |  32 +-
  src/time/clock_gettime.c              | 112 +----
- src/time/clock_nanosleep.c            |  63 ++-
+ src/time/clock_nanosleep.c            |  81 ++--
  src/unistd/access.c                   |  10 +-
  src/unistd/chdir.c                    |   5 +-
  src/unistd/dup.c                      |   6 +-
@@ -85,5 +86,5 @@ UPSTREAM.md
 ## Summary
 
 ```
- 67 files changed, 2063 insertions(+), 1478 deletions(-)
+ 68 files changed, 2099 insertions(+), 1479 deletions(-)
 ```

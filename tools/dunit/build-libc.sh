@@ -157,7 +157,8 @@ link          = static (default) and dynamic (/system/lib/ld-musl-x86_64.so.1)
 profile       = ISO C core; crt/errno/allocator/env; files+dirs+stat+cwd;
                 buffered stdio; clock(monotonic)/sleep; pthread subset;
                 dynamic linking (ld.so, dlopen/dlsym/dlclose, dynamic TLS);
-                POSIX signals (sigaction/sigprocmask/sigaltstack/pthread_kill/faults)
+                POSIX signals (sigaction/sigprocmask/sigaltstack/pthread_kill/faults);
+                persistent WaitSet epoll (epoll_create1/ctl/wait/pwait, EPOLLET, EPOLLONESHOT)
 unsupported   = full POSIX networking (documented ENOSYS)
 license       = MIT (musl COPYRIGHT); Dunit delta: see DELTA.md
 MANIFEST
