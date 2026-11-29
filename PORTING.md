@@ -41,7 +41,7 @@ Carry the Dunit delta as small, reviewable, themed commits (roadmap M6.2):
 | `vm`      | `mmap`/`mprotect`/`brk` → Dunit VM syscalls |
 | `thread`  | TLS (Variant II, already in the ELF/kernel), `clone`/futex → Dunit |
 | `signal`  | signal surface (stub to documented `ENOSYS` until the kernel grows it) |
-| `ldso`    | deferred — static-first; no dynamic linker yet |
+| `ldso`    | `ld-musl-x86_64.so.1` (`/system/lib`), `libc.so`, `dlopen`/`dlsym`, `PT_GNU_RELRO`, dynamic TLS (`DTV`) |
 
 ## Rules (roadmap M6.1)
 
@@ -109,11 +109,18 @@ upstream tree and return documented errors. This is not a complete POSIX OS.
   `GetRandom=101` (kernel ChaCha20 CSPRNG). `flags=0` and `GRND_NONBLOCK` (`1`)
   are accepted up to 4096 bytes per call; `GRND_RANDOM`/`GRND_INSECURE` return
   `EINVAL` and `getentropy()` rejects lengths > 256 with `EIO`.
+- Dynamic linking (`-dynamic` / `-shared` in `dunit-cc`) builds `libc.so` /
+  `/system/lib/ld-musl-x86_64.so.1` (`PT_INTERP`), `PT_GNU_RELRO`, `.init_array`
+  / `.fini_array`, `dlopen`/`dlsym`/`dlclose` and multi-threaded `DTV` TLS;
+  `dynlink.c` searches `/system/lib`, deduplicates libraries by path when
+  `st_dev == 0 && st_ino == 0`, falls back from `pread` to `lseek+read`, and
+  uses `AT_SECURE` when `AT_UID..AT_EGID` are absent. Static `ET_EXEC` remains
+  the `dunit-cc` default.
 
 The Dunit OS repository supplies the QEMU marker contracts and pinned upstream
 libc-test subset. Its acceptance record is the source of execution evidence;
 code presence and building libc are not runtime proof. Signal/interruption,
-dynamic linking, fd-backed directory iteration, POSIX ownership
+fd-backed directory iteration, POSIX ownership
 and network objects are outside this declared static subset. F_OK is a real
 Stat-based existence check; R/W/X permission queries explicitly fail until the
 native permission model can answer them.

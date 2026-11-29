@@ -641,6 +641,16 @@ static ssize_t read_loop(int fd, void *p, size_t n)
 	return n;
 }
 
+static ssize_t read_phdrs_at(int fd, void *p, size_t n, off_t off)
+{
+	ssize_t l = pread(fd, p, n, off);
+	if (l < 0 && errno == ENOSYS) {
+		if (lseek(fd, off, SEEK_SET) < 0) return -1;
+		return read_loop(fd, p, n);
+	}
+	return l;
+}
+
 static void *mmap_fixed(void *p, size_t n, int prot, int flags, int fd, off_t off)
 {
 	static int no_map_fixed;
@@ -712,12 +722,12 @@ static void *map_library(int fd, struct dso *dso)
 	if (phsize > sizeof buf - sizeof *eh) {
 		allocated_buf = malloc(phsize);
 		if (!allocated_buf) return 0;
-		l = pread(fd, allocated_buf, phsize, eh->e_phoff);
+		l = read_phdrs_at(fd, allocated_buf, phsize, eh->e_phoff);
 		if (l < 0) goto error;
 		if (l != phsize) goto noexec;
 		ph = ph0 = allocated_buf;
 	} else if (eh->e_phoff + phsize > l) {
-		l = pread(fd, buf+1, phsize, eh->e_phoff);
+		l = read_phdrs_at(fd, buf+1, phsize, eh->e_phoff);
 		if (l < 0) goto error;
 		if (l != phsize) goto noexec;
 		ph = ph0 = (void *)(buf + 1);
@@ -1161,7 +1171,7 @@ static struct dso *load_library(const char *name, struct dso *needed_by)
 					sys_path = "";
 				}
 			}
-			if (!sys_path) sys_path = "/lib:/usr/local/lib:/usr/lib";
+			if (!sys_path) sys_path = "/system/lib:/lib:/usr/local/lib:/usr/lib";
 			fd = path_open(name, sys_path, buf, sizeof buf);
 		}
 		pathname = buf;
@@ -1172,7 +1182,9 @@ static struct dso *load_library(const char *name, struct dso *needed_by)
 		return 0;
 	}
 	for (p=head->next; p; p=p->next) {
-		if (p->dev == st.st_dev && p->ino == st.st_ino) {
+		if ((st.st_dev || st.st_ino)
+		    ? (p->dev == st.st_dev && p->ino == st.st_ino)
+		    : (p->name && !strcmp(p->name, pathname))) {
 			/* If this library was previously loaded with a
 			 * pathname but a search found the same inode,
 			 * setup its shortname so it can be found by name. */
@@ -1819,8 +1831,10 @@ void __dls3(size_t *sp, size_t *auxv)
 	search_vec(auxv, &__sysinfo, AT_SYSINFO);
 	__pthread_self()->sysinfo = __sysinfo;
 	libc.page_size = aux[AT_PAGESZ];
-	libc.secure = ((aux[0]&0x7800)!=0x7800 || aux[AT_UID]!=aux[AT_EUID]
-		|| aux[AT_GID]!=aux[AT_EGID] || aux[AT_SECURE]);
+	libc.secure = (((aux[0]&0x7800)==0x7800
+		&& (aux[AT_UID]!=aux[AT_EUID] || aux[AT_GID]!=aux[AT_EGID]))
+		|| ((aux[0]&0x7800)!=0 && (aux[0]&0x7800)!=0x7800)
+		|| aux[AT_SECURE]);
 
 	/* Only trust user/env if kernel says we're not suid/sgid */
 	if (!libc.secure) {
