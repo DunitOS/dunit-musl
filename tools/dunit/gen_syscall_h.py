@@ -77,6 +77,15 @@ DUNIT_MAP = {
     # Kernel ChaCha20 CSPRNG (GetRandom=101): accepts flags 0 or GRND_NONBLOCK(1)
     # and fills up to 4096 bytes per call; getentropy() loops over getrandom().
     "getrandom": 101,       # -> Dunit GetRandom
+    # POSIX Signals (SigAction=102 .. SigSuspend=109).
+    "rt_sigaction": 102,    # -> Dunit SigAction
+    "rt_sigprocmask": 103,  # -> Dunit SigProcMask
+    "rt_sigreturn": 104,    # -> Dunit SigReturn (called by __restore_rt)
+    "kill": 105,            # -> Dunit SigKill
+    "tkill": 106,           # -> Dunit SigThreadKill
+    "sigaltstack": 107,     # -> Dunit SigAltStack
+    "rt_sigpending": 108,   # -> Dunit SigPending
+    "rt_sigsuspend": 109,   # -> Dunit SigSuspend
 }
 
 SENTINEL_BASE = 0x44440000  # 'DD..' — clearly not a Dunit syscall; kernel -> ENOSYS

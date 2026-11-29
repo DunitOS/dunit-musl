@@ -27,6 +27,8 @@ pid_t waitpid(pid_t pid, int *status, int options)
 			int st;
 			if (w.kind == 0) {
 				st = (w.code & 0xff) << 8;      /* WIFEXITED */
+			} else if (w.kind == 6) {
+				st = (-w.code) & 0x7f;          /* WIFSIGNALED (Signal) */
 			} else {
 				int sig;
 				switch (w.kind) {

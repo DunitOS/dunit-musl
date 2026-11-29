@@ -21,9 +21,9 @@
 #define __NR_mprotect                35
 #define __NR_munmap                  34
 #define __NR_brk                     1145307140
-#define __NR_rt_sigaction            1145307141
-#define __NR_rt_sigprocmask          1145307142
-#define __NR_rt_sigreturn            1145307143
+#define __NR_rt_sigaction            102
+#define __NR_rt_sigprocmask          103
+#define __NR_rt_sigreturn            104
 #define __NR_ioctl                   1145307144
 #define __NR_pread64                 1145307145
 #define __NR_pwrite64                1145307146
@@ -70,7 +70,7 @@
 #define __NR_execve                  1145307183
 #define __NR_exit                    31
 #define __NR_wait4                   1145307184
-#define __NR_kill                    1145307185
+#define __NR_kill                    105
 #define __NR_uname                   1145307186
 #define __NR_semget                  1145307187
 #define __NR_semop                   1145307188
@@ -135,11 +135,11 @@
 #define __NR_getsid                  1145307239
 #define __NR_capget                  1145307240
 #define __NR_capset                  1145307241
-#define __NR_rt_sigpending           1145307242
+#define __NR_rt_sigpending           108
 #define __NR_rt_sigtimedwait         1145307243
 #define __NR_rt_sigqueueinfo         1145307244
-#define __NR_rt_sigsuspend           1145307245
-#define __NR_sigaltstack             1145307246
+#define __NR_rt_sigsuspend           109
+#define __NR_sigaltstack             107
 #define __NR_utime                   1145307247
 #define __NR_mknod                   1145307248
 #define __NR_uselib                  1145307249
@@ -208,7 +208,7 @@
 #define __NR_removexattr             1145307312
 #define __NR_lremovexattr            1145307313
 #define __NR_fremovexattr            1145307314
-#define __NR_tkill                   1145307315
+#define __NR_tkill                   106
 #define __NR_time                    1145307316
 #define __NR_futex                   1145307317
 #define __NR_sched_setaffinity       1145307318

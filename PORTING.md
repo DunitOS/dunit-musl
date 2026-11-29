@@ -116,6 +116,11 @@ upstream tree and return documented errors. This is not a complete POSIX OS.
   `st_dev == 0 && st_ino == 0`, falls back from `pread` to `lseek+read`, and
   uses `AT_SECURE` when `AT_UID..AT_EGID` are absent. Static `ET_EXEC` remains
   the `dunit-cc` default.
+- POSIX signals map through `SigAction=102`, `SigProcMask=103`,
+  `SigReturn=104`, `SigKill=105`, `SigThreadKill=106`, `SigAltStack=107`,
+  `SigPending=108`, and `SigSuspend=109`. `__restore_rt` uses `SigReturn=104`,
+  `clock_nanosleep` reports `EINTR` + remaining time, and `waitpid` translates
+  signal exits (`WIFSIGNALED`/`WTERMSIG`).
 
 The Dunit OS repository supplies the QEMU marker contracts and pinned upstream
 libc-test subset. Its acceptance record is the source of execution evidence;
