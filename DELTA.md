@@ -8,10 +8,9 @@ upstream files (M6.1/M6.2).
 ## Added (Dunit-only files)
 
 ```
-.github/workflows/dunit-port.yml
 DELTA.md
+.github/workflows/dunit-port.yml
 PORTING.md
-UPSTREAM.md
 src/dirent/dunit_getdents.c
 src/dunit/clone.c
 src/dunit/fcntl.c
@@ -23,6 +22,7 @@ src/stdio/x86_64/popen.c
 tools/dunit/build-libc.sh
 tools/dunit/gen-delta.sh
 tools/dunit/gen_syscall_h.py
+UPSTREAM.md
 ```
 
 ## Modified upstream files
@@ -40,12 +40,12 @@ tools/dunit/gen_syscall_h.py
  src/internal/pthread_impl.h           |  11 +-
  src/internal/syscall.h                |  27 +-
  src/misc/ioctl.c                      | 158 +------
- src/process/posix_spawn.c             | 264 +++---------
+ src/process/posix_spawn.c             | 272 +++---------
  src/process/posix_spawnp.c            |  30 +-
  src/process/waitpid.c                 |  39 +-
  src/select/poll.c                     |  40 +-
  src/select/select.c                   |  85 ++--
- src/stat/fstatat.c                    | 178 ++------
+ src/stat/fstatat.c                    | 186 +++-----
  src/stat/mkdir.c                      |  11 +-
  src/stdio/__stdio_read.c              |  37 +-
  src/stdio/__stdio_write.c             |  55 ++-
@@ -84,5 +84,5 @@ tools/dunit/gen_syscall_h.py
 ## Summary
 
 ```
- 66 files changed, 1968 insertions(+), 1464 deletions(-)
+ 66 files changed, 1985 insertions(+), 1472 deletions(-)
 ```
