@@ -31,6 +31,7 @@ UPSTREAM.md
  README                                |   2 +-
  arch/x86_64/bits/syscall.h.in         | 777 +++++++++++++++++-----------------
  configure                             |  11 +
+ ldso/dynlink.c                        |  26 +-
  src/dirent/closedir.c                 |  10 +-
  src/dirent/opendir.c                  |  19 +-
  src/dirent/readdir.c                  |   8 +-
@@ -84,5 +85,5 @@ UPSTREAM.md
 ## Summary
 
 ```
- 66 files changed, 1985 insertions(+), 1472 deletions(-)
+ 67 files changed, 2062 insertions(+), 1478 deletions(-)
 ```
