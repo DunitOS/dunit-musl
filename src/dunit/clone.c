@@ -24,12 +24,17 @@ struct dunit_thread {
 	void *arg;
 	void *tls;
 	void *ctid;
+	int ready;
 };
 
 __attribute__((no_stack_protector))
 static _Noreturn void dunit_thread_start(void *p)
 {
 	struct dunit_thread *d = p;
+	/* The kernel can dispatch on another CPU before ThreadCreate returns.
+	 * In particular, the zero TID must never reach the thread-list lock,
+	 * where it would be mistaken for recursively holding an unlocked word. */
+	while (!__atomic_load_n(&d->ready, __ATOMIC_ACQUIRE)) a_spin();
 	/* Must run before anything touches %fs (errno, stack guard, TLS vars). */
 	__set_thread_area(d->tls);
 	/* Register clear-child-tid (CLONE_CHILD_CLEARTID): the kernel zeroes this
@@ -66,12 +71,14 @@ int __clone(int (*fn)(void *), void *stack, int flags, void *arg, ...)
 	d->arg = arg;
 	d->tls = tls;
 	d->ctid = ctid;
+	d->ready = 0;
 
 	long tid = __syscall(DUNIT_SYS_THREAD_CREATE,
 			     (long)(uintptr_t)dunit_thread_start, (long)sp, (long)(uintptr_t)d);
 	if (tid >= 0) {
 		((pthread_t)tls)->dunit_tid = (int)tid;
 		if (ptid) *ptid = (pid_t)tid;
+		__atomic_store_n(&d->ready, 1, __ATOMIC_RELEASE);
 	}
 	return (int)tid;
 }
