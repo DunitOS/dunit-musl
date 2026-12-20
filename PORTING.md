@@ -86,6 +86,17 @@ upstream tree and return documented errors. This is not a complete POSIX OS.
   publishing it; inherited native capabilities are not granted. Unsupported
   attributes/fchdir fail before creating a child. PATH search is userspace,
   excludes empty/relative components, and has no compiled implicit cwd.
+- `execve` translates the public C interface to native `Execve=118`; `execv`
+  passes the current environment to it without PATH lookup. The bounded
+  adapter accepts up to 16 arguments and 16 environment strings (128 bytes
+  each) and a 255-byte path. A null `envp` means an empty environment; valid
+  callers pass a NULL-terminated `argv` with at least one entry. Errors return
+  `-1` and set `errno`; an older Dunit kernel returns `ENOSYS` on valid calls.
+  The kernel's v1 scope is unprivileged single-thread static ET_EXEC; dynamic
+  targets, scripts, exec-by-fd, fork and broader exec-family behavior are not
+  qualified. Raw `SYS_execve` still uses the unsupported three-argument slot.
+  `sh tools/dunit/test-execve-adapter.sh` verifies the adapter at the native
+  call boundary without running guest code.
 - Dunit I/O chunks allow POSIX short transfers. Blocking EAGAIN waits for
   readiness; O_NONBLOCK returns EAGAIN. FILE refill preserves scanf/ungetc
   buffer invariants. tmpfile uses the path adapter and unlink retains an open

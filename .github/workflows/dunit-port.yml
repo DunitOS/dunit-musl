@@ -37,6 +37,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check native exec argument packing and errno
+        run: sh tools/dunit/test-execve-adapter.sh
       - name: Build the x86_64-dunit static libc and smoke-test dunit-cc
         run: |
           set -e
