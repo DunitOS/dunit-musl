@@ -60,6 +60,29 @@ a static-musl `hello`/`file`/`malloc`/`thread` suite runs on the kernel and is
 checked by serial markers (the M6 acceptance target). The existing freestanding
 `c_hello` (`dunit-os/userspace/ctests/`) is the no-libc baseline this builds on.
 
+## Native C++ thread destruction
+
+On the Dunit target, libc supplies `__cxa_thread_atexit_impl` for the
+paired C++ ABI runtime. It records destructors on the current thread,
+in reverse registration order, and reports allocation failure without
+scheduling a callback. Threads that never register callbacks do not
+acquire an allocator dependency on ordinary exit. Worker teardown drains
+before POSIX key destructors; a second drain retires C++ registrations made
+by those key callbacks before the TLS is discarded. This does not restart
+the POSIX key phase or impose an ordering between arbitrary POSIX keys;
+a key callback's late C++ registration cannot be ordered before a notify
+hook already dispatched by an earlier key. Normal process exit drains the
+calling thread before global exit handlers. It does not drain TLS first
+initialized during the global exit-handler or finalizer phase. `_Exit`,
+`abort`, `quick_exit` and unsupported pthread cancellation keep their
+existing behavior.
+
+The implementation relies on the native loader's existing resident DSO
+semantics, not actual unloading at `dlclose`. For the isolated host registry
+check, run `sh tools/dunit/test-cxx-tls-registry.sh`; verify ordinary worker
+and main teardown, static and native PIE/DSO behavior via the Dunit OS
+runtime fixtures before claiming support.
+
 ## Current static profile
 
 The port provides native startup/argv/env/static TLS, errno, scalar/buffered

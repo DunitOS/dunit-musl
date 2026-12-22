@@ -67,7 +67,16 @@ _Noreturn void __pthread_exit(void *result)
 		f(x);
 	}
 
+#ifdef __DUNIT_CXX_TLS
+	/* Finish C++ TLS before pthread-key users such as thread-exit notify. */
+	dunit_cxx_tls_drain(&self->cxx_tls);
+#endif
 	__pthread_tsd_run_dtors();
+#ifdef __DUNIT_CXX_TLS
+	/* A POSIX key destructor can register new C++ TLS. Run those before
+	 * releasing this thread's TLS storage, without restarting POSIX TSD. */
+	dunit_cxx_tls_drain(&self->cxx_tls);
+#endif
 
 	__block_app_sigs(&set);
 

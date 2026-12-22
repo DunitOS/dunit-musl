@@ -12,6 +12,9 @@
 #include "futex.h"
 
 #include "pthread_arch.h"
+#ifdef __DUNIT_CXX_TLS
+#include "dunit_cxx_tls.h"
+#endif
 
 #define pthread __pthread
 
@@ -59,6 +62,9 @@ struct pthread {
 	volatile int killlock[1];
 	char *dlerror_buf;
 	void *stdio_locks;
+#ifdef __DUNIT_CXX_TLS
+	struct dunit_cxx_tls cxx_tls;
+#endif
 
 	/* Part 3 -- the positions of these fields relative to
 	 * the end of the structure is external and internal ABI. */

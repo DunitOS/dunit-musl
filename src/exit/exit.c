@@ -35,11 +35,16 @@ _Noreturn void exit(int code)
 	 * machinery and lets us trap recursive calls while supporting
 	 * multiple threads contending to be the one to exit(). */
 	static volatile int exit_lock[1];
-	int tid =  __pthread_self()->tid;
+	pthread_t self = __pthread_self();
+	int tid = self->tid;
 	int prev = a_cas(exit_lock, 0, tid);
 	if (prev == tid) a_crash();
 	else if (prev) for (;;) __sys_pause();
 
+#ifdef __DUNIT_CXX_TLS
+	/* Only the existing process-exit owner drains its own live TLS. */
+	dunit_cxx_tls_drain(&self->cxx_tls);
+#endif
 	__funcs_on_exit();
 	__libc_exit_fini();
 	__stdio_exit();

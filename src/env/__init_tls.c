@@ -68,6 +68,9 @@ void *__copy_tls(unsigned char *mem)
 #endif
 	dtv[0] = libc.tls_cnt;
 	td->dtv = dtv;
+#ifdef __DUNIT_CXX_TLS
+	td->cxx_tls = (struct dunit_cxx_tls){0};
+#endif
 	return td;
 }
 

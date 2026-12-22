@@ -14,15 +14,23 @@ PORTING.md
 UPSTREAM.md
 src/dirent/dunit_getdents.c
 src/dunit/clone.c
+src/dunit/cxa_thread_atexit.c
 src/dunit/fcntl.c
 src/dunit/futex.c
 src/dunit/open.c
+src/internal/dunit_cxx_tls.h
 src/internal/dunit_io.h
+src/process/x86_64/execve.c
 src/process/x86_64/system.c
 src/stdio/x86_64/popen.c
 tools/dunit/build-libc.sh
 tools/dunit/gen-delta.sh
 tools/dunit/gen_syscall_h.py
+tools/dunit/test-cxx-tls-registry.sh
+tools/dunit/test-execve-adapter.sh
+tools/dunit/tests/cxx_tls_host/pthread_impl.h
+tools/dunit/tests/cxx_tls_host/registry.c
+tools/dunit/tests/execve_adapter.c
 ```
 
 ## Modified upstream files
@@ -30,25 +38,27 @@ tools/dunit/gen_syscall_h.py
 ```
  README                                |   2 +-
  arch/x86_64/bits/syscall.h.in         | 777 +++++++++++++++++-----------------
- configure                             |  11 +
+ configure                             |  12 +
  ldso/dynlink.c                        |  26 +-
  src/dirent/closedir.c                 |  10 +-
  src/dirent/opendir.c                  |  19 +-
  src/dirent/readdir.c                  |   8 +-
  src/dirent/rewinddir.c                |   6 +-
  src/dirent/seekdir.c                  |   5 +-
+ src/env/__init_tls.c                  |   3 +
+ src/exit/exit.c                       |   7 +-
  src/fcntl/fcntl.c                     |  49 +--
- src/internal/pthread_impl.h           |  11 +-
+ src/internal/pthread_impl.h           |  17 +-
  src/internal/syscall.h                |  27 +-
  src/linux/epoll.c                     | 103 ++++-
  src/misc/ioctl.c                      | 158 +------
- src/process/posix_spawn.c             | 272 +++---------
+ src/process/posix_spawn.c             | 264 +++---------
  src/process/posix_spawnp.c            |  30 +-
  src/process/waitpid.c                 |  41 +-
  src/select/poll.c                     |  40 +-
  src/select/select.c                   |  85 ++--
  src/signal/x86_64/restore.s           |   2 +-
- src/stat/fstatat.c                    | 186 +++-----
+ src/stat/fstatat.c                    | 178 ++------
  src/stat/mkdir.c                      |  11 +-
  src/stdio/__stdio_read.c              |  37 +-
  src/stdio/__stdio_write.c             |  55 ++-
@@ -60,7 +70,7 @@ tools/dunit/gen_syscall_h.py
  src/thread/pthread_barrier_wait.c     |   3 +-
  src/thread/pthread_cancel.c           |  63 +--
  src/thread/pthread_cond_timedwait.c   |  14 +-
- src/thread/pthread_create.c           |   2 +-
+ src/thread/pthread_create.c           |  11 +-
  src/thread/pthread_join.c             |   4 +
  src/thread/pthread_setcanceltype.c    |   1 +
  src/thread/x86_64/__set_thread_area.s |  17 +-
@@ -87,5 +97,5 @@ tools/dunit/gen_syscall_h.py
 ## Summary
 
 ```
- 69 files changed, 2205 insertions(+), 1489 deletions(-)
+ 79 files changed, 2643 insertions(+), 1482 deletions(-)
 ```
