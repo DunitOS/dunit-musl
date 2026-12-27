@@ -90,6 +90,10 @@ I/O, allocation, files/directories/seek/stat/fsync, clocks/sleep, a pthread
 subset, pipes/dup, and direct spawn/wait. Unsupported calls remain in the full
 upstream tree and return documented errors. This is not a complete POSIX OS.
 
+- `fdatasync(fd)` delegates to the existing native Fsync operation, which
+  commits persistent file data and metadata together. It preserves native
+  errors and does not add a separate syscall or authority. Nonpersistent
+  backends retain their native Fsync semantics; no durability claim for RAM.
 - Open translates access/create/truncate/append/exclusive/nonblocking/CLOEXEC
   flags; unsupported semantics fail explicitly. Fcntl=86 translates descriptor
   flags separately from shared open-description status and duplicates.

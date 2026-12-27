@@ -8,13 +8,10 @@
 
 /* Dunit port: access/faccessat.
  *
- * Dunit has no per-file permission model yet, so accessibility collapses to
- * existence: Stat the path and report success if it resolves, otherwise the
- * kernel's error (ENOENT/…). R_OK/W_OK/X_OK are therefore all treated as F_OK —
- * the honest best a permissionless VFS can answer. This is a documented
- * simplification, NOT a fake success (M6.1): a real check needs a kernel
- * permission model. Only AT_FDCWD / absolute paths are supported; dirfd-relative
- * access returns ENOSYS. Mirrors the Stat(28) wire struct in
+ * Dunit has no POSIX permission query yet. Only F_OK (existence)
+ * is implemented; R_OK/W_OK/X_OK and AT_EACCESS return EOPNOTSUPP
+ * instead of claiming a permission. Only AT_FDCWD / absolute paths
+ * are supported; dirfd-relative access returns ENOSYS. Mirrors the Stat(28) wire struct in
  * kernel/src/syscall/mod.rs (UserFileStat, #[repr(C)]: u32 then usize). */
 #define DUNIT_SYS_STAT 28
 

@@ -3,5 +3,7 @@
 
 int fdatasync(int fd)
 {
-	return syscall_cp(SYS_fdatasync, fd);
+	/* Dunit has one native durability operation. A full file sync is
+	 * stronger than data-only sync; preserve the backend result. */
+	return syscall_cp(SYS_fsync, fd);
 }
