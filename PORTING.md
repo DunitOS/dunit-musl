@@ -192,3 +192,7 @@ inputs, regenerates SDK CMake/Meson/Autoconf cross files and provenance hashes,
 and rejects ELF files outside its static profile before packing the initrd.
 
 DELTA.md is regenerated from committed history with tools/dunit/gen-delta.sh.
+
+### Private local packet pairs
+
+Dunit ABI 121 supports `socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0, fds)` only. Both endpoint descriptors are private, packet-oriented, permanently nonblocking and created close-on-exec atomically; only explicit spawn dup actions can pass them to children. `read` and `write` transfer bounded inline packets and `poll` detects readiness. Other pair flag/domain/protocol requests fail closed. No general Unix socket, `sendmsg`/`recvmsg`, or ancillary capability transfer support is claimed. Native QEMU tested with the explicit GIO subprocess launcher; see Wing native-platform proof.
