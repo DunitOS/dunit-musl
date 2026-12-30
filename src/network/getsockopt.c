@@ -2,9 +2,13 @@
 #include <sys/time.h>
 #include <errno.h>
 #include "syscall.h"
+#include "dunit_local_packet.h"
 
 int getsockopt(int fd, int level, int optname, void *restrict optval, socklen_t *restrict optlen)
 {
+	struct dunit_local_info local;
+	if (dunit_local_query(fd,&local)) return __syscall_ret(dunit_local_option(level,optname,optval,optlen));
+
 	long tv32[2];
 	struct timeval *tv;
 

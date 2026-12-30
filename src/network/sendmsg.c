@@ -3,9 +3,13 @@
 #include <string.h>
 #include <errno.h>
 #include "syscall.h"
+#include "dunit_local_packet.h"
 
 ssize_t sendmsg(int fd, const struct msghdr *msg, int flags)
 {
+	struct dunit_local_info local;
+	if (dunit_local_query(fd,&local)) return __syscall_ret(dunit_local_message(fd,(struct msghdr *)msg,flags,0));
+
 #if LONG_MAX > INT_MAX
 	struct msghdr h;
 	/* Kernels before 2.6.38 set SCM_MAX_FD to 255, allocate enough

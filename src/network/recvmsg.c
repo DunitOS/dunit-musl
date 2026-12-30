@@ -4,6 +4,7 @@
 #include <sys/time.h>
 #include <string.h>
 #include "syscall.h"
+#include "dunit_local_packet.h"
 
 hidden void __convert_scm_timestamps(struct msghdr *, socklen_t);
 
@@ -49,6 +50,9 @@ void __convert_scm_timestamps(struct msghdr *msg, socklen_t csize)
 
 ssize_t recvmsg(int fd, struct msghdr *msg, int flags)
 {
+	struct dunit_local_info local;
+	if (dunit_local_query(fd,&local)) return __syscall_ret(dunit_local_message(fd,msg,flags,1));
+
 	ssize_t r;
 	socklen_t orig_controllen = msg->msg_controllen;
 #if LONG_MAX > INT_MAX
