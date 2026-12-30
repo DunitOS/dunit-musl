@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <spawn.h>
+#include <signal.h>
 #include <errno.h>
 #include <string.h>
 #include <stdlib.h>
@@ -14,6 +15,20 @@ extern hidden int __dunit_oflags(int);
  * and schedules it, returning the child pid. Unsupported actions/attributes
  * fail before creating a child; never mutate the parent's descriptor table. */
 #define DUNIT_SYS_SPAWN_ARGS 79
+#define DUNIT_SPAWN_SIGNAL_DEFAULTS 7
+#define DUNIT_SPAWN_SIGNAL_MASK 8
+
+/* Dunit's x86-64 signal ABI has 64 signal bits. Musl's larger sigset_t
+ * includes unspecified padding beyond _NSIG-1 (sigemptyset/sigfillset do
+ * not initialize that padding), so never read or forward those bytes. */
+_Static_assert(_NSIG <= 65 && sizeof(unsigned long) == sizeof(uint64_t),
+    "Dunit SpawnArgs signal bitset must fit the native ABI");
+
+static void encode_signal_record(char *out, uint32_t tag, uint64_t bits)
+{
+    uint32_t words[6] = { tag, (uint32_t)bits, (uint32_t)(bits >> 32), 0, 0, 0 };
+    memcpy(out, words, sizeof words);
+}
 
 extern char **__environ;
 
@@ -23,7 +38,8 @@ static int dunit_spawn(pid_t *restrict res, const char *path,
 	char *const argv[], char *const envp[])
 {
 	if (!res || !path || !argv || !argv[0]) return EINVAL;
-	if (attr && (attr->__flags || attr->__fn)) return ENOSYS;
+    int signal_attrs = attr ? attr->__flags : 0;
+    if (attr && (attr->__fn || (signal_attrs & ~(POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK)))) return ENOSYS;
 	if (!envp) envp = __environ;
 
 	int argc = 0;
@@ -42,7 +58,12 @@ static int dunit_spawn(pid_t *restrict res, const char *path,
 
     size_t string_bytes=total;
     struct fdop *last=fa ? fa->__actions : 0;
-    unsigned count=0;
+    /* Tag 7 explicitly opts the new child in to POSIX signal inheritance;
+     * tag 8 is present only for an explicitly requested child mask. No
+     * signal metadata is emitted for legacy callers with no attributes. */
+    unsigned count = signal_attrs ? 1 + !!(signal_attrs & POSIX_SPAWN_SETSIGMASK) : 0;
+    if (total > 65536 - 24 * count) return E2BIG;
+    total += 24 * count;
     while(last && last->next) last=last->next;
     for(struct fdop *op=last;op;op=op->prev) {
         if(++count>64)return E2BIG;
@@ -59,6 +80,15 @@ static int dunit_spawn(pid_t *restrict res, const char *path,
 	for (int i = 0; i < argc; i++) { size_t n = strlen(argv[i]) + 1; memcpy(block + off, argv[i], n); off += n; }
 	for (int i = 0; i < envc; i++) { size_t n = strlen(envp[i]) + 1; memcpy(block + off, envp[i], n); off += n; }
 
+    if (signal_attrs) {
+        uint64_t defaults = signal_attrs & POSIX_SPAWN_SETSIGDEF ? attr->__def.__bits[0] : 0;
+        encode_signal_record(block + off, DUNIT_SPAWN_SIGNAL_DEFAULTS, defaults);
+        off += 24;
+        if (signal_attrs & POSIX_SPAWN_SETSIGMASK) {
+            encode_signal_record(block + off, DUNIT_SPAWN_SIGNAL_MASK, attr->__mask.__bits[0]);
+            off += 24;
+        }
+    }
     for(struct fdop *op=last;op;op=op->prev) {
         uint32_t words[6]={op->cmd,0,0,0,0,0};
         size_t length=(op->cmd==FDOP_OPEN || op->cmd==FDOP_CHDIR)?strlen(op->path):0;

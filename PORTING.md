@@ -110,9 +110,17 @@ upstream tree and return documented errors. This is not a complete POSIX OS.
 - Posix_spawn serializes argv/env and ordered open/close/dup2/chdir actions.
   Bit 63 of bounded block length opts into the extension; old calls ignore
   register six. The kernel prepares a private child fd table and ELF before
-  publishing it; inherited native capabilities are not granted. Unsupported
-  attributes/fchdir fail before creating a child. PATH search is userspace,
-  excludes empty/relative components, and has no compiled implicit cwd.
+  publishing it; inherited native capabilities are not granted. The only
+  supported spawn attributes are `POSIX_SPAWN_SETSIGDEF` and
+  `POSIX_SPAWN_SETSIGMASK`: when either is requested, tag 7 carries the
+  64-bit default-disposition set (zero if unspecified), and optional tag 8
+  carries the explicit 64-bit child mask. Both records have zero reserved
+  words and count against the existing 64-record limit. Signals outside
+  the native 64-signal domain are not supported. The kernel applies the
+  opt-in signal inheritance only to the new child; no-attribute calls retain
+  their original behavior. Other attributes and fchdir fail before creating
+  a child. PATH search is userspace, excludes empty/relative components, and
+  has no compiled implicit cwd.
 - `execve` translates the public C interface to native `Execve=118`; `execv`
   passes the current environment to it without PATH lookup. The bounded
   adapter accepts up to 16 arguments and 16 environment strings (128 bytes
