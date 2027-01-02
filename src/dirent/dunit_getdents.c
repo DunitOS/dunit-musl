@@ -24,9 +24,10 @@
 #define DUNIT_FT_DIR  2
 #define DUNIT_FT_DEV  3
 #define DUNIT_DIR_CAP 1024
+#define DUNIT_NAME_CAP 64
 
 struct dunit_dirent {
-	char name[64];
+	char name[DUNIT_NAME_CAP];
 	size_t name_len;
 	uint32_t file_type;
 };
@@ -47,11 +48,26 @@ DIR *__dunit_opendir(const char *name)
 
 	long n = __syscall(DUNIT_SYS_READDIR, name, strlen(name),
 			   dd->ents, (long)DUNIT_DIR_CAP);
-	if (n < 0 || n == DUNIT_DIR_CAP) {
+	if (n < 0 || n >= DUNIT_DIR_CAP) {
 		errno = n < 0 ? (int)-n : EOVERFLOW;
 		free(dd->ents);
 		free(dd);
 		return 0;
+	}
+	/* The native length belongs to the counted wire record; it need not
+	 * leave space for a NUL in that record. Validate once before the
+	 * snapshot becomes observable. The POSIX buffer has room for all 64
+	 * bytes plus its own terminator. */
+	for (long i = 0; i < n; i++) {
+		struct dunit_dirent *e = &dd->ents[i];
+		if (!e->name_len || e->name_len > sizeof e->name ||
+		    memchr(e->name, '\0', e->name_len) ||
+		    memchr(e->name, '/', e->name_len)) {
+			free(dd->ents);
+			free(dd);
+			errno = EIO;
+			return 0;
+		}
 	}
 	dd->count = (int)n;
 	dd->ds.fd = -1;   /* snapshot-backed; no real kernel fd */
@@ -83,12 +99,13 @@ int __dunit_getdents(DIR *dir, char *buf, int len)
 
 	while (dd->pos < dd->count) {
 		struct dunit_dirent *e = &dd->ents[dd->pos];
-		size_t nl = e->name_len < 63 ? e->name_len : 63;
+		size_t nl = e->name_len;
 		size_t reclen = offsetof(struct dirent, d_name) + nl + 1;
 		reclen = (reclen + sizeof(off_t) - 1) & ~(sizeof(off_t) - 1);
 		if (used + (int)reclen > len)
 			break;
 		struct dirent *de = (struct dirent *)(buf + used);
+		memset(de, 0, reclen);
 		de->d_ino = dd->pos + 1;
 		de->d_off = dd->pos + 1;
 		de->d_reclen = (unsigned short)reclen;

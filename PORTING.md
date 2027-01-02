@@ -136,7 +136,13 @@ upstream tree and return documented errors. This is not a complete POSIX OS.
   readiness; O_NONBLOCK returns EAGAIN. FILE refill preserves scanf/ungetc
   buffer invariants. tmpfile uses the path adapter and unlink retains an open
   file object until close. Snapshot directories support seek/rewind cookies;
-  overflow is explicit, dirfd remains unsupported.
+  overflow is explicit. fdopendir and dirfd fail with ENOTSUP; neither
+  synthesizes a fake directory fd nor consumes a caller-owned fd. Native Readdir reports
+  counted names up to 64 bytes; the POSIX adapter appends its own NUL and
+  preserves all 64 bytes. On a kernel with the strict bounded Readdir path,
+  an entry that exceeds the wire name capacity fails with EFBIG rather than
+  presenting a truncated alias. A fully occupied 1024-entry native snapshot
+  remains EOVERFLOW because the path ABI has no continuation token.
 - Static TLS uses ELF AT_PHDR/AT_PHENT/AT_PHNUM/AT_ENTRY supplied by Dunit
   startup. pthread keeps a private native TID after musl clears its public tid;
   join uses ThreadJoin=30 after clear-child-tid synchronization. Detached exit
