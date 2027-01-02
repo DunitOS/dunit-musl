@@ -143,6 +143,12 @@ upstream tree and return documented errors. This is not a complete POSIX OS.
   an entry that exceeds the wire name capacity fails with EFBIG rather than
   presenting a truncated alias. A fully occupied 1024-entry native snapshot
   remains EOVERFLOW because the path ABI has no continuation token.
+- `realpath` walks the actual native cwd and lstat metadata. The current
+  backend has no symlink support: normal files/directories are resolved
+  component by component, missing intermediate names and non-directories
+  fail, and a future observed symlink is rejected until its traversal is
+  implemented. Maximum counted pathname is the native 256-byte path
+  limit; no Linux readlink fallback or fabricated canonical name.
 - Static TLS uses ELF AT_PHDR/AT_PHENT/AT_PHNUM/AT_ENTRY supplied by Dunit
   startup. pthread keeps a private native TID after musl clears its public tid;
   join uses ThreadJoin=30 after clear-child-tid synchronization. Detached exit
